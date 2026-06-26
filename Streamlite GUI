@@ -1,0 +1,82 @@
+import streamlit as st
+import hashlib
+import os
+
+st.set_page_config(
+    page_title="Cyber Security Scanner",
+    page_icon="🛡️",
+    layout="wide"
+)
+
+st.title("🛡️ Cyber Security Scanner")
+st.write("Analyze URLs and files for basic security indicators.")
+
+tab1, tab2 = st.tabs(["🌐 URL Scanner", "📁 File Scanner"])
+
+# ---------------- URL ----------------
+
+with tab1:
+
+    st.subheader("URL Scanner")
+
+    url = st.text_input("Enter URL")
+
+    if st.button("Scan URL"):
+
+        if url:
+
+            score = 0
+
+            if url.startswith("https://"):
+                st.success("HTTPS Detected")
+            else:
+                score += 20
+                st.warning("HTTP Detected")
+
+            if "@" in url:
+                score += 20
+
+            if len(url) > 75:
+                score += 10
+
+            st.metric("Risk Score", f"{score}/100")
+
+            if score < 20:
+                st.success("SAFE")
+            elif score < 50:
+                st.warning("SUSPICIOUS")
+            else:
+                st.error("HIGH RISK")
+
+# ---------------- FILE ----------------
+
+with tab2:
+
+    st.subheader("File Scanner")
+
+    uploaded = st.file_uploader("Choose a file")
+
+    if uploaded:
+
+        data = uploaded.read()
+
+        sha = hashlib.sha256(data).hexdigest()
+        md5 = hashlib.md5(data).hexdigest()
+
+        st.write("### File Information")
+
+        st.write("Name:", uploaded.name)
+        st.write("Size:", len(data), "bytes")
+
+        st.write("### SHA256")
+        st.code(sha)
+
+        st.write("### MD5")
+        st.code(md5)
+
+        ext = os.path.splitext(uploaded.name)[1].lower()
+
+        if ext in [".exe", ".dll", ".bat", ".js", ".vbs"]:
+            st.warning("Executable/Script File")
+
+        st.success("Analysis Complete")
